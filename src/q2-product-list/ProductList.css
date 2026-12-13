@@ -1,0 +1,188 @@
+.product-list {
+  padding: 24px;
+  text-align: left;
+}
+
+.pl-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pl-header h1 {
+  margin: 0;
+  font-size: 32px;
+}
+
+.pl-cart {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+}
+
+.pl-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 20px 0 12px;
+}
+
+.pl-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.pl-filters input,
+.pl-filters select,
+.pl-actions select {
+  font: inherit;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.pl-filters input {
+  min-width: 240px;
+}
+
+.pl-status {
+  min-height: 32px;
+  font-size: 14px;
+}
+
+.pl-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+
+.pl-body.is-loading {
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.pl-empty {
+  padding: 48px 0;
+  text-align: center;
+}
+
+.pl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.pl-category {
+  font-size: 12px;
+}
+
+.pl-name {
+  margin: 0;
+  font-size: 18px;
+}
+
+.pl-price {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.pl-stock {
+  font-size: 14px;
+}
+
+.pl-stock.is-low {
+  color: #d97706;
+}
+
+.pl-stock.is-out {
+  color: #dc2626;
+}
+
+.pl-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.pl-actions button,
+.pl-pagination button,
+.pl-error button {
+  font: inherit;
+  padding: 6px 12px;
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+  cursor: pointer;
+}
+
+.pl-actions button {
+  flex: 1;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pl-message {
+  min-height: 1.5em;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pl-message.is-success {
+  color: #16a34a;
+}
+
+.pl-message.is-error {
+  color: #dc2626;
+}
+
+.pl-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 24px;
+}
+
+.pl-pagination button[aria-current="page"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
