@@ -5,6 +5,9 @@ import type {
   ProfileFormField,
   ProfileFormErrors,
   ProfileFormProps,
+  UpdateUserProfileRequest,
+  UserProfile,
+  UserProfileResponse,
   ValidationErrorResponse,
 } from "./types";
 
@@ -59,6 +62,19 @@ function clearDraft(userId: ProfileFormProps["userId"]) {
 
 const EMPTY_FORM: ProfileFormData = { name: "", phone: "", email: "" };
 
+/**
+ * 後端資料 → 表單資料。只取表單需要的三個欄位，
+ * 不把 id、createdAt 等其他欄位帶進表單、草稿和 PATCH 的 body。
+ * phone 可能是 null（或沒回傳），表單內部一律用字串。
+ */
+function toFormData(user: UserProfile): ProfileFormData {
+  return {
+    name: user.name ?? "",
+    phone: user.phone ?? "",
+    email: user.email ?? "",
+  };
+}
+
 export default function ProfileForm({ userId }: ProfileFormProps) {
   // 有草稿就先顯示草稿，不必等 API 回來
   const [form, setForm] = useState<ProfileFormData>(
@@ -66,22 +82,25 @@ export default function ProfileForm({ userId }: ProfileFormProps) {
   );
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<ProfileFormErrors>({});
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
     fetch("/api/users/" + userId)
-      .then((res) => res.json())
-      .then((data) => {
-        const response = data.data;
-        const { phone } = data.data;
-        const serverForm: ProfileFormData = {
-          ...response,
-          phone: phone !== null ? phone : "",
-        };
+      .then((res) => {
+        if (!res.ok) throw new Error(`資料載入失敗（${res.status}）`);
+        return res.json() as Promise<UserProfileResponse>;
+      })
+      .then(({ data }) => {
+        setLoadError(null);
         // 有未送出的草稿就以草稿為準，不讓後端資料蓋掉使用者改到一半的內容。
         // 在這裡才讀草稿，也能涵蓋「API 還沒回來使用者就開始打字」的情況。
-        setForm(readDraft(userId) ?? serverForm);
+        setForm(readDraft(userId) ?? toFormData(data));
+      })
+      .catch((error) => {
+        setLoadError(error instanceof Error ? error.message : "資料載入失敗");
       });
-  }, [userId]);
+  }, [userId, reloadCount]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const field = e.target.name as ProfileFormField;
@@ -110,7 +129,7 @@ export default function ProfileForm({ userId }: ProfileFormProps) {
       const res = await fetch("/api/users/" + userId, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(form satisfies UpdateUserProfileRequest),
       });
 
       if (res.status === 422) {
@@ -122,10 +141,10 @@ export default function ProfileForm({ userId }: ProfileFormProps) {
         throw new Error(`儲存失敗（${res.status}）`);
       }
 
-      // 已成功送出，草稿不再需要
+      // 已成功送出，草稿不再需要。表單保留目前內容，
+      // 不能清空，否則下次只改一個欄位就送出時，會把其他欄位以空字串寫回後端
       clearDraft(userId);
       alert("儲存成功");
-      setForm(EMPTY_FORM);
     } catch (error) {
       alert(error instanceof Error ? error.message : "儲存失敗");
     } finally {
@@ -135,6 +154,14 @@ export default function ProfileForm({ userId }: ProfileFormProps) {
 
   return (
     <form onSubmit={handleSubmit}>
+      {loadError && (
+        <p className="error" role="alert">
+          {loadError}
+          <button type="button" onClick={() => setReloadCount((n) => n + 1)}>
+            重試
+          </button>
+        </p>
+      )}
       <input name="name" value={form.name} onChange={handleChange} />
       {errors.name && <p className="error">{errors.name}</p>}
       <input name="phone" value={form.phone} onChange={handleChange} />

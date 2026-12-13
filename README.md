@@ -36,8 +36,8 @@ API 全部在前端模擬，不需要另外啟動後端。
 
 | # | 問題 | 影響 | 修正方式 |
 | --- | --- | --- | --- |
-| 1 | `GET` 回傳的內容包在 `data` 裡，卻直接 `setForm(data)` | `form` 變成 `{ data: {...} }`，三個欄位都是 `undefined`，畫面是空的，React 也會出現 controlled／uncontrolled 警告 | 改成取 body 裡的 `data` 欄位（`data.data`） |
-| 2 | `phone` 可能是 `null`，卻直接當 `value` | `value={null}` 會讓 input 變成 uncontrolled | 讀取時把 `null` 轉成 `""`，表單內部一律用字串 |
+| 1 | `GET` 回傳的內容包在 `data` 裡，卻直接 `setForm(data)` | `form` 變成 `{ data: {...} }`，三個欄位都是 `undefined`，畫面是空的，React 也會出現 controlled／uncontrolled 警告 | 改成取 body 裡的 `data` 欄位，並只挑出 `name`、`phone`、`email` 三個欄位，不把 `id` 等其他欄位帶進表單、草稿和 PATCH 的 body |
+| 2 | `phone` 可能是 `null`，卻直接當 `value` | `value={null}` 會讓 input 變成 uncontrolled | 讀取時用 `phone ?? ""` 轉成字串（`null` 和沒回傳都處理），表單內部一律用字串 |
 | 3 | 更新用了 `POST`，規格是 `PATCH`；也沒帶 `Content-Type: application/json` | 跟規格不符，後端可能回 405 或解析不了 body | 改成 `PATCH` 並加上 header |
 | 4 | `handleChange` 直接修改 state（`form[name] = value`），再 `setForm(form)` 傳回同一個物件 | reference 沒變，React 不會重新 render，**打字後畫面不會更新** | 每次建立新物件：`{ ...form, [field]: value }` |
 | 5 | `onSubmit` 沒有呼叫 `e.preventDefault()` | 表單照原生行為送出，頁面整個重新載入，fetch 可能被中斷 | 加上 `preventDefault()` |
@@ -50,6 +50,7 @@ API 全部在前端模擬，不需要另外啟動後端。
 | 12 | 送出成功後沒清除草稿 | 下次進來會把已經送出的舊內容當成草稿還原 | 成功後清除 |
 | 13 | `useEffect` 依賴陣列沒有 `userId` | `userId` 改變時不會重新抓資料 | 依賴陣列加上 `userId` |
 | 14 | 沒有前端驗證 phone 格式 | 一定會被後端打回 422，體驗差，也多一次請求 | 送出前驗證 `/^09\d{8}$/`；空字串視為未填 |
+| 15 | `GET` 沒檢查 `res.ok`，也沒有 `catch` | API 失敗時 `data.data` 是 `undefined`，程式直接丟錯，畫面沒有任何提示 | 檢查 `res.ok`，失敗時在表單上方顯示錯誤訊息和「重試」按鈕 |
 
 ### 二、建議修改（尚未實作）
 
@@ -59,8 +60,8 @@ API 全部在前端模擬，不需要另外啟動後端。
 - **送出時把 `phone` 的 `""` 轉回 `null`**：和讀取時的轉換對稱，避免把空字串寫進後端。
 - **把 API 和草稿邏輯拆出去**：例如 `api.ts`（含 `null ↔ ""` 轉換）和 `useProfileDraft` hook，元件只負責畫面，也比較好寫測試。
 - **拿掉 `alert`**：改成頁面上的成功／錯誤訊息，不會卡住畫面，也比較好測試。
-- **補上載入狀態和錯誤狀態**：`GET` 目前沒有檢查 `res.ok` 也沒有 `catch`，失敗時畫面不會有任何提示；應顯示錯誤並提供重試。
-- **成功後用 PATCH 回傳的 `data` 更新表單**：目前成功後會把表單清空，使用者會以為資料不見了；應以伺服器正規化後的結果為準。
+- **補上載入狀態**：`GET` 回來前表單是空的（或顯示草稿），可以加上載入提示，或在載入完成前停用送出按鈕。
+- **成功後用 PATCH 回傳的 `data` 更新表單**：目前成功後保留使用者送出的內容；如果後端會正規化資料（例如去掉空白），應以回傳結果為準。
 - **無障礙**：每個 input 加 `<label>`，`type="tel"` / `type="email"`，錯誤訊息用 `aria-describedby` 關聯，按鈕寫明 `type="submit"`。
 - **還原草稿時告訴使用者**：顯示「已還原上次未送出的內容」，並提供「捨棄草稿」按鈕，不要默默覆蓋；目前草稿只會在送出成功時清除。
 - **處理草稿和伺服器資料的衝突**：草稿裡一併存下當時的伺服器資料或時間戳記；如果伺服器資料之後被別處改過，就提示使用者。
@@ -69,10 +70,11 @@ API 全部在前端模擬，不需要另外啟動後端。
 
 ### 三、改寫重點
 
-- **型別（`types.ts`）**：`ProfileFormData`（表單資料）、`ProfileFormField`（欄位名稱）、`ProfileFormErrors`（各欄位錯誤訊息）、`ValidationErrorResponse`（422 回應）、`ProfileFormProps`。
+- **型別（`types.ts`）**：`UserProfile`／`UserProfileResponse`（後端資料，`phone` 可為 `null`）、`ProfileFormData`（表單資料）、`ProfileFormField`（欄位名稱）、`ProfileFormErrors`（各欄位錯誤訊息）、`ValidationErrorResponse`（422 回應）、`ProfileFormProps`。
+- **讀取**：`toFormData()` 把後端資料轉成表單資料，只取三個欄位並處理 `phone` 為 `null`；`GET` 失敗時顯示錯誤訊息和重試按鈕。
 - **前端驗證**：`validateProfileForm()` 是純函式，回傳和 422 相同格式的錯誤物件，所以前端驗證和後端錯誤共用同一套顯示方式。
 - **草稿**：`readDraft` / `writeDraft` / `clearDraft` 三個函式。讀取時檢查格式，不對就當作沒有草稿；寫入失敗（無痕模式、容量滿）時直接略過，不影響表單本身。
-- **送出流程**：前端驗證 → `PATCH` → `422` 顯示欄位錯誤／其他錯誤顯示訊息／成功清除草稿，最後一律重設 `saving`。
+- **送出流程**：前端驗證 → `PATCH` → `422` 顯示欄位錯誤／其他錯誤顯示訊息／成功清除草稿並保留表單內容，最後一律重設 `saving`。成功後不清空表單，否則下次只改一個欄位就送出時，其他欄位會以空字串寫回後端。
 
 ---
 

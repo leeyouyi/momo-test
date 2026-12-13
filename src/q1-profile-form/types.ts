@@ -13,8 +13,17 @@ export interface ProfileFormProps {
   userId: string | number;
 }
 
-/** GET /api/users/:userId 回傳的資料 */
-export type UserProfileResponse = ProfileFormData;
+/** 後端的使用者資料，phone 可能是 null */
+export interface UserProfile {
+  name: string;
+  phone: string | null;
+  email: string;
+}
+
+/** GET /api/users/:userId 回傳的資料，實際內容包在 data 裡 */
+export interface UserProfileResponse {
+  data: UserProfile;
+}
 
 /** PATCH /api/users/:userId 送出的資料 */
 export type UpdateUserProfileRequest = ProfileFormData;
