@@ -1,0 +1,69 @@
+.pf-demo {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  text-align: left;
+}
+
+.pf-demo h1 {
+  font-size: 32px;
+  margin: 0 0 24px;
+}
+
+.pf-demo-hint {
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+.pf-demo-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pf-demo-form input {
+  font: inherit;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.pf-demo-form .error {
+  margin-top: -4px;
+  font-size: 14px;
+  color: #dc2626;
+}
+
+.pf-demo-form button,
+.pf-demo-guide button {
+  font: inherit;
+  padding: 8px 16px;
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+  cursor: pointer;
+}
+
+.pf-demo-form button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.pf-demo-form form > button {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+.pf-demo-guide {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.pf-demo-guide ol {
+  padding-left: 20px;
+  line-height: 1.8;
+}

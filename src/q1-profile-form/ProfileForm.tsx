@@ -86,7 +86,9 @@ export default function ProfileForm({ userId }: ProfileFormProps) {
   const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
-    fetch("/api/users/" + userId)
+    // userId 改變或元件卸載時取消這次請求，避免比較晚回來的舊回應蓋掉新資料
+    const controller = new AbortController();
+    fetch("/api/users/" + userId, { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error(`資料載入失敗（${res.status}）`);
         return res.json() as Promise<UserProfileResponse>;
@@ -98,8 +100,11 @@ export default function ProfileForm({ userId }: ProfileFormProps) {
         setForm(readDraft(userId) ?? toFormData(data));
       })
       .catch((error) => {
+        // 被取消的請求是預期中的，不算錯誤
+        if (error instanceof DOMException && error.name === "AbortError") return;
         setLoadError(error instanceof Error ? error.message : "資料載入失敗");
       });
+    return () => controller.abort();
   }, [userId, reloadCount]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
