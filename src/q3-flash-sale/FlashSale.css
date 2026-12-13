@@ -1,0 +1,114 @@
+.flash-sale {
+  display: flex;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: left;
+}
+
+.fs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.fs-badge {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.fs-card.is-active .fs-badge {
+  background: rgba(220, 38, 38, 0.12);
+  color: #dc2626;
+}
+
+.fs-card.is-ended .fs-badge {
+  background: var(--code-bg);
+  color: var(--text);
+}
+
+.fs-name {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: normal;
+}
+
+.fs-price {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.fs-sale-price {
+  font-size: 26px;
+  font-weight: 700;
+  color: #dc2626;
+}
+
+.fs-card.is-ended .fs-sale-price {
+  color: var(--text);
+}
+
+.fs-original-price {
+  font-size: 15px;
+}
+
+.fs-countdown {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 1.6em;
+}
+
+.fs-time {
+  font-family: var(--mono);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-h);
+}
+
+.fs-buy,
+.fs-error button {
+  font: inherit;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #dc2626;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* 時間到或尚未開賣：按鈕變灰不能買 */
+.fs-buy:disabled {
+  background: #9ca3af;
+  color: #f3f4f6;
+  cursor: not-allowed;
+}
+
+.fs-message {
+  min-height: 1.5em;
+  font-size: 14px;
+}
+
+.fs-message.is-success {
+  color: #16a34a;
+}
+
+.fs-message.is-error {
+  color: #dc2626;
+}
+
+.fs-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #dc2626;
+}

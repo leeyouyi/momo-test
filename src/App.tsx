@@ -1,4 +1,5 @@
 import ProductList from './q2-product-list/ProductList'
+import FlashSale from './q3-flash-sale/FlashSale'
 
 /**
  * 只有幾個固定頁面，用 pathname 判斷就夠了，不另外引入 router。
@@ -8,6 +9,8 @@ function App() {
   switch (window.location.pathname) {
     case '/q2':
       return <ProductList />
+    case '/q3':
+      return <FlashSale />
     default:
       return (
         <nav style={{ padding: 24 }}>
@@ -15,6 +18,9 @@ function App() {
           <ul style={{ listStyle: 'none', padding: 0 }}>
             <li>
               <a href="/q2">題 2：商品列表頁</a>
+            </li>
+            <li>
+              <a href="/q3">題 3：限時搶購倒數</a>
             </li>
           </ul>
         </nav>
